@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- namespace必须和Mapper接口的全类名一致 -->
+<mapper namespace="com.example.usedcar.mapper.CarInfoMapper">
+
+    <!-- 通用结果映射（避免重复写字段映射） -->
+    <resultMap id="BaseResultMap" type="CarInfo">
+        <id column="id" property="id"/>
+        <result column="car_no" property="carNo"/>
+        <result column="car_brand" property="carBrand"/>
+        <result column="car_model" property="carModel"/>
+        <result column="car_year" property="carYear"/>
+        <result column="mileage" property="mileage"/>
+        <result column="price" property="price"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 新增车辆 -->
+    <insert id="insert" parameterType="CarInfo">
+        INSERT INTO car_info
+            (car_no, car_brand, car_model, car_year, mileage, price, status)
+        VALUES
+            (#{carNo}, #{carBrand}, #{carModel}, #{carYear}, #{mileage}, #{price}, #{status})
+    </insert>
+
+    <!-- 根据ID删除 -->
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM car_info WHERE id = #{id}
+    </delete>
+
+    <!-- 根据ID更新 -->
+    <update id="updateById" parameterType="CarInfo">
+        UPDATE car_info
+        SET
+            car_no = #{carNo},
+            car_brand = #{carBrand},
+            car_model = #{carModel},
+            car_year = #{carYear},
+            mileage = #{mileage},
+            price = #{price},
+            status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID查询 -->
+    <select id="selectById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT * FROM car_info WHERE id = #{id}
+    </select>
+
+    <!-- 查询所有车辆 -->
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT * FROM car_info
+    </select>
+
+    <!-- 新增：带条件的分页查询（动态SQL） -->
+    <select id="selectByConditionWj" parameterType="map" resultMap="BaseResultMap">
+        SELECT * FROM car_info
+        <where>
+            <!-- 条件1：按品牌筛选（非空才生效） -->
+            <if test="carBrand != null and carBrand != ''">
+                AND car_brand = #{carBrand}
+            </if>
+            <!-- 条件2：按年份筛选（>= 传入年份） -->
+            <if test="carYear != null">
+                AND car_year >= #{carYear}
+            </if>
+            <!-- 条件3：按状态筛选 -->
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        <!-- 按创建时间倒序 -->
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>
